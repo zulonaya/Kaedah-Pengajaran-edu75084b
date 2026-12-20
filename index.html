@@ -55,7 +55,7 @@
 
         <!-- Quiz Trigger -->
         <button id="openQuizBtn" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg font-bold">
-          Semak Fahaman (3 Soalan)
+          Semak Fahaman (5 Soalan)
         </button>
       </div>
     </div>
@@ -139,16 +139,16 @@
 
   <!-- Quiz Modal -->
   <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-amber-400">Semak Fahaman (3 Soalan)</h2>
+        <h2 class="text-lg font-bold text-amber-400">Semak Fahaman (5 Soalan)</h2>
         <button id="closeQuizBtn" class="text-slate-400 hover:text-white text-sm">Tutup ✕</button>
       </div>
 
       <div id="quizContainer" class="flex flex-col gap-4"></div>
 
       <div id="resultCard" class="hidden text-center py-4 flex flex-col items-center gap-3">
-        <div class="text-3xl font-extrabold text-emerald-400" id="finalScoreText">3 / 3</div>
+        <div class="text-3xl font-extrabold text-emerald-400" id="finalScoreText">5 / 5</div>
         <p class="text-sm text-slate-300 font-medium">Kad Tamat Misi — Tunjukkan skrin ini kepada guru.</p>
         <div class="grid grid-cols-2 gap-3 w-full max-w-xs mt-2">
           <div class="bg-slate-800 rounded-xl p-3 border border-slate-700">
@@ -227,6 +227,16 @@
         q: "3. Planet manakah mengambil masa paling lama untuk mengelilingi Matahari?",
         options: ["Zuhal", "Uranus", "Musytari", "Neptun"],
         answer: 3
+      },
+      {
+        q: "4. Planet manakah yang terbesar dalam Sistem Suria?",
+        options: ["Musytari", "Zuhal", "Bumi", "Neptun"],
+        answer: 0
+      },
+      {
+        q: "5. Planet manakah yang dikenali sebagai Planet Merah?",
+        options: ["Zuhrah", "Utarid", "Marikh", "Uranus"],
+        answer: 2
       }
     ];
 
