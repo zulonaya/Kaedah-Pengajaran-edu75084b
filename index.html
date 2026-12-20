@@ -24,21 +24,48 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Full-Screen Welcome / Instruction Popup -->
+  <div id="startModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center flex flex-col gap-5">
+      <div>
+        <span class="inline-block text-xs font-semibold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full mb-3">
+          Sains Tingkatan 2
+        </span>
+        <h1 class="text-2xl font-extrabold text-white">Misi Sistem Suria</h1>
+        <p class="text-sm text-slate-400 mt-1">Simulasi Interaktif (Jumlah: 6 Minit)</p>
+      </div>
+
+      <div class="text-left bg-slate-800/70 border border-slate-700/70 rounded-xl p-4 flex flex-col gap-3 text-sm text-slate-200">
+        <p class="font-semibold text-amber-400">Arahan Ringkas:</p>
+        <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm leading-relaxed">
+          <li>Anda mempunyai <strong>4 minit</strong> untuk meneroka pergerakan 8 planet dan membaca fakta ringkas.</li>
+          <li>Tekan butang <strong>Selesai</strong> apabila sudah bersedia (atau tunggu masa tamat).</li>
+          <li>Anda mempunyai <strong>2 minit</strong> untuk menjawab <strong>5 soalan kuiz</strong>. Anda boleh kembali melihat simulasi jika terlupa.</li>
+          <li>Kekal fokus pada skrin ini. Jika menukar <em>tab</em>, bilangan <strong>Gangguan</strong> akan direkodkan.</li>
+        </ol>
+      </div>
+
+      <button id="startMissionBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-base shadow-lg transition cursor-pointer">
+        Mula Misi (4:00)
+      </button>
+    </div>
+  </div>
+
   <!-- Header Bar -->
   <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 sticky top-0 z-20 backdrop-blur">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-bold tracking-tight text-amber-400">Misi Sistem Suria</h1>
-        <p class="text-xs text-slate-400">Simulasi Interaktif Sains Tingkatan 2 (6 Minit)</p>
+        <p class="text-xs text-slate-400" id="phaseSubtitle">Fasa 1: Teroka Planet (4 Minit)</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <!-- Timer -->
         <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-          <span class="text-xs text-slate-400">Masa:</span>
-          <span id="timerDisplay" class="font-mono text-base font-bold text-emerald-400">06:00</span>
-          <button id="timerToggle" class="ml-1 text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded font-medium">
-            Mula
+          <span class="text-xs text-slate-400" id="timerLabel">Masa:</span>
+          <span id="timerDisplay" class="font-mono text-base font-bold text-emerald-400">04:00</span>
+          <button id="finishExploreBtn" class="ml-1 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1 rounded font-bold">
+            Selesai
           </button>
         </div>
 
@@ -53,16 +80,23 @@
           Mod Fokus
         </button>
 
-        <!-- Quiz Trigger -->
-        <button id="openQuizBtn" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-2 rounded-lg font-bold">
-          Semak Fahaman (5 Soalan)
+        <!-- Back to Quiz Button (Visible when peeking during quiz phase) -->
+        <button id="returnQuizBtn" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg font-bold">
+          Kembali ke Kuiz
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Always-Visible Simple Instruction Bar -->
+  <div class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-2">
+    <p id="persistentInstruction" class="max-w-6xl mx-auto text-xs text-amber-200 text-center sm:text-left">
+      <strong>Arahan:</strong> Klik planet pada orbit atau senarai di bawah untuk baca fakta. Gunakan slider untuk ubah kelajuan orbit. Tekan <strong>Selesai</strong> apabila sedia untuk kuiz (5 soalan).
+    </p>
+  </div>
+
   <!-- Focus Warning Banner -->
-  <div id="focusBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white px-5 py-3 rounded-xl shadow-2xl border border-rose-400 flex items-center gap-3">
+  <div id="focusBanner" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white px-5 py-3 rounded-xl shadow-2xl border border-rose-400 flex items-center gap-3">
     <span class="text-sm font-semibold">Fokus pada misi! Sila kembali ke skrin.</span>
     <button id="closeBannerBtn" class="bg-rose-800 hover:bg-rose-700 px-2.5 py-1 rounded text-xs font-medium">OK</button>
   </div>
@@ -97,7 +131,7 @@
     </section>
 
     <!-- Right: Planet Fact Card -->
-    <aside class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 sticky top-20">
+    <aside class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 flex flex-col gap-4 sticky top-24">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Kad Fakta Planet</h2>
         <span id="exploredBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0/8 diteroka</span>
@@ -138,30 +172,52 @@
   </main>
 
   <!-- Quiz Modal -->
-  <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="quizModal" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-lg font-bold text-amber-400">Semak Fahaman (5 Soalan)</h2>
-        <button id="closeQuizBtn" class="text-slate-400 hover:text-white text-sm">Tutup ✕</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+        <div>
+          <h2 class="text-lg font-bold text-amber-400">Kuiz Pantas (5 Soalan)</h2>
+          <p class="text-xs text-slate-400">Pilih jawapan yang paling tepat.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="bg-slate-800 border border-slate-700 px-3 py-1 rounded-lg flex items-center gap-1.5">
+            <span class="text-[11px] text-slate-400">Masa Kuiz:</span>
+            <span id="quizTimerDisplay" class="font-mono text-sm font-bold text-emerald-400">02:00</span>
+          </div>
+          <button id="peekSimBtn" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-medium">
+            Lihat Simulasi
+          </button>
+        </div>
       </div>
 
       <div id="quizContainer" class="flex flex-col gap-4"></div>
 
+      <div id="quizSubmitBar" class="mt-5 flex items-center justify-between gap-3 pt-3 border-t border-slate-800">
+        <span id="answeredProgress" class="text-xs text-slate-400">0/5 soalan dijawab</span>
+        <button id="submitQuizBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl">
+          Hantar Jawapan
+        </button>
+      </div>
+
       <div id="resultCard" class="hidden text-center py-4 flex flex-col items-center gap-3">
-        <div class="text-3xl font-extrabold text-emerald-400" id="finalScoreText">5 / 5</div>
+        <div class="text-4xl font-extrabold text-emerald-400" id="finalScoreText">5 / 5</div>
         <p class="text-sm text-slate-300 font-medium">Kad Tamat Misi — Tunjukkan skrin ini kepada guru.</p>
-        <div class="grid grid-cols-2 gap-3 w-full max-w-xs mt-2">
+        <div class="grid grid-cols-3 gap-2.5 w-full mt-2">
           <div class="bg-slate-800 rounded-xl p-3 border border-slate-700">
-            <p class="text-[11px] text-slate-400">Masa Diambil</p>
-            <p id="finalTimeText" class="font-mono text-base font-bold text-white">00:00</p>
+            <p class="text-[11px] text-slate-400">Masa Teroka</p>
+            <p id="finalExploreTimeText" class="font-mono text-sm font-bold text-white">00:00</p>
+          </div>
+          <div class="bg-slate-800 rounded-xl p-3 border border-slate-700">
+            <p class="text-[11px] text-slate-400">Masa Kuiz</p>
+            <p id="finalQuizTimeText" class="font-mono text-sm font-bold text-white">00:00</p>
           </div>
           <div class="bg-slate-800 rounded-xl p-3 border border-slate-700">
             <p class="text-[11px] text-slate-400">Gangguan Tab</p>
-            <p id="finalDistractionText" class="font-mono text-base font-bold text-amber-400">0</p>
+            <p id="finalDistractionText" class="font-mono text-sm font-bold text-amber-400">0</p>
           </div>
         </div>
-        <button id="retryQuizBtn" class="mt-3 text-xs bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg">
-          Cuba Semula Kuiz
+        <button id="restartAllBtn" class="mt-3 text-xs bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg">
+          Mula Semula Misi
         </button>
       </div>
     </div>
@@ -241,20 +297,39 @@
     ];
 
     // ---- State ----
+    const EXPLORE_DURATION = 240; // 4 minit
+    const QUIZ_DURATION = 120;    // 2 minit
+
+    let phase = "intro"; // intro | explore | quiz | done
+    let exploreSeconds = EXPLORE_DURATION;
+    let quizSeconds = QUIZ_DURATION;
+    let timerInterval = null;
+    let distractions = 0;
+
     let speedMultiplier = 1;
     let showLabels = true;
     let angles = planets.map((_, i) => i * 0.9);
     let explored = new Set();
-    let totalSeconds = 360; // 6 minit
-    let timerInterval = null;
-    let isRunning = false;
-    let distractions = 0;
+    let selectedAnswers = {}; // { qIndex: optionIndex }
 
-    // ---- Timer & Focus Logic ----
+    // ---- DOM Elements ----
+    const startModal = document.getElementById("startModal");
     const timerDisplay = document.getElementById("timerDisplay");
-    const timerToggle = document.getElementById("timerToggle");
+    const timerLabel = document.getElementById("timerLabel");
+    const phaseSubtitle = document.getElementById("phaseSubtitle");
+    const finishExploreBtn = document.getElementById("finishExploreBtn");
+    const returnQuizBtn = document.getElementById("returnQuizBtn");
+    const persistentInstruction = document.getElementById("persistentInstruction");
     const distractionCountEl = document.getElementById("distractionCount");
     const focusBanner = document.getElementById("focusBanner");
+
+    const quizModal = document.getElementById("quizModal");
+    const quizContainer = document.getElementById("quizContainer");
+    const quizTimerDisplay = document.getElementById("quizTimerDisplay");
+    const quizSubmitBar = document.getElementById("quizSubmitBar");
+    const answeredProgress = document.getElementById("answeredProgress");
+    const peekSimBtn = document.getElementById("peekSimBtn");
+    const resultCard = document.getElementById("resultCard");
 
     function formatTime(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -262,29 +337,84 @@
       return `${m}:${s}`;
     }
 
-    timerToggle.addEventListener("click", () => {
-      if (isRunning) {
+    function stopTimer() {
+      if (timerInterval) {
         clearInterval(timerInterval);
-        isRunning = false;
-        timerToggle.textContent = "Mula";
-        timerToggle.classList.replace("bg-amber-600", "bg-emerald-600");
-      } else {
-        isRunning = true;
-        timerToggle.textContent = "Jeda";
-        timerToggle.classList.replace("bg-emerald-600", "bg-amber-600");
-        timerInterval = setInterval(() => {
-          if (totalSeconds > 0) {
-            totalSeconds--;
-            timerDisplay.textContent = formatTime(totalSeconds);
-          } else {
-            clearInterval(timerInterval);
-            isRunning = false;
-            timerToggle.textContent = "Tamat";
-          }
-        }, 1000);
+        timerInterval = null;
       }
+    }
+
+    // ---- Start Mission (Phase 1: 4-minute Explore) ----
+    document.getElementById("startMissionBtn").addEventListener("click", () => {
+      startModal.classList.add("hidden");
+      phase = "explore";
+      exploreSeconds = EXPLORE_DURATION;
+      timerDisplay.textContent = formatTime(exploreSeconds);
+      timerDisplay.classList.replace("text-amber-400", "text-emerald-400");
+
+      stopTimer();
+      timerInterval = setInterval(() => {
+        if (exploreSeconds > 0) {
+          exploreSeconds--;
+          timerDisplay.textContent = formatTime(exploreSeconds);
+          if (exploreSeconds <= 30) {
+            timerDisplay.classList.replace("text-emerald-400", "text-amber-400");
+          }
+        } else {
+          startQuizPhase();
+        }
+      }, 1000);
     });
 
+    // ---- Transition to Phase 2: 2-minute Quiz ----
+    function startQuizPhase() {
+      if (phase === "quiz" || phase === "done") return;
+      stopTimer();
+      phase = "quiz";
+      quizSeconds = QUIZ_DURATION;
+
+      phaseSubtitle.textContent = "Fasa 2: Kuiz Pantas (2 Minit)";
+      timerLabel.textContent = "Kuiz:";
+      timerDisplay.textContent = formatTime(quizSeconds);
+      finishExploreBtn.classList.add("hidden");
+      returnQuizBtn.classList.remove("hidden");
+      persistentInstruction.innerHTML =
+        `<strong>Mod Semak:</strong> Anda sedang dalam tempoh kuiz. Cari jawapan pada planet, kemudian tekan <strong>Kembali ke Kuiz</strong>.`;
+
+      renderQuiz();
+      quizModal.classList.remove("hidden");
+      peekSimBtn.classList.remove("hidden");
+      quizSubmitBar.classList.remove("hidden");
+      resultCard.classList.add("hidden");
+
+      timerInterval = setInterval(() => {
+        if (quizSeconds > 0) {
+          quizSeconds--;
+          const formatted = formatTime(quizSeconds);
+          quizTimerDisplay.textContent = formatted;
+          timerDisplay.textContent = formatted;
+          if (quizSeconds <= 30) {
+            quizTimerDisplay.classList.replace("text-emerald-400", "text-rose-400");
+          }
+        } else {
+          finishQuizAndShowResult();
+        }
+      }, 1000);
+    }
+
+    finishExploreBtn.addEventListener("click", startQuizPhase);
+
+    // Peek back at simulation without losing selected answers
+    peekSimBtn.addEventListener("click", () => {
+      quizModal.classList.add("hidden");
+    });
+
+    returnQuizBtn.addEventListener("click", () => {
+      renderQuiz();
+      quizModal.classList.remove("hidden");
+    });
+
+    // ---- Focus / Fullscreen & Tab Tracking ----
     document.getElementById("focusBtn").addEventListener("click", () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen?.();
@@ -294,7 +424,7 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden && isRunning) {
+      if (document.hidden && (phase === "explore" || phase === "quiz")) {
         distractions++;
         distractionCountEl.textContent = distractions;
         focusBanner.classList.remove("hidden");
@@ -416,31 +546,27 @@
     }
     draw();
 
-    // Click detection on canvas
     canvas.addEventListener("click", (e) => {
       const rect = canvas.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
       for (const pos of planetPositions) {
-        const dist = Math.hypot(mx - pos.x, my - pos.y);
-        if (dist <= pos.r) {
+        if (Math.hypot(mx - pos.x, my - pos.y) <= pos.r) {
           selectPlanet(pos.planet);
           break;
         }
       }
     });
 
-    // ---- Quiz Logic ----
-    const quizModal = document.getElementById("quizModal");
-    const quizContainer = document.getElementById("quizContainer");
-    const resultCard = document.getElementById("resultCard");
-    let quizAnswers = {};
+    // ---- Quiz Logic (Preserves Pre-Selected Answers) ----
+    function updateAnsweredProgress() {
+      const count = Object.keys(selectedAnswers).length;
+      answeredProgress.textContent = `${count}/${quizQuestions.length} soalan dijawab`;
+    }
 
     function renderQuiz() {
-      quizAnswers = {};
       quizContainer.innerHTML = "";
       quizContainer.classList.remove("hidden");
-      resultCard.classList.add("hidden");
 
       quizQuestions.forEach((item, qIndex) => {
         const box = document.createElement("div");
@@ -451,20 +577,15 @@
         opts.className = "grid grid-cols-2 gap-2";
 
         item.options.forEach((opt, oIndex) => {
+          const isSelected = selectedAnswers[qIndex] === oIndex;
           const btn = document.createElement("button");
-          btn.className = "text-xs bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 py-2 px-2 rounded-lg text-left transition";
+          btn.className = isSelected
+            ? "text-xs bg-amber-500 border border-amber-300 text-slate-950 font-bold py-2 px-2 rounded-lg text-left transition"
+            : "text-xs bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 py-2 px-2 rounded-lg text-left transition";
           btn.textContent = opt;
           btn.addEventListener("click", () => {
-            if (quizAnswers[qIndex] !== undefined) return;
-            quizAnswers[qIndex] = oIndex === item.answer;
-            if (oIndex === item.answer) {
-              btn.classList.add("bg-emerald-700", "border-emerald-400", "text-white");
-            } else {
-              btn.classList.add("bg-rose-700", "border-rose-400", "text-white");
-            }
-            if (Object.keys(quizAnswers).length === quizQuestions.length) {
-              setTimeout(showQuizResult, 450);
-            }
+            selectedAnswers[qIndex] = oIndex;
+            renderQuiz();
           });
           opts.appendChild(btn);
         });
@@ -472,28 +593,67 @@
         box.appendChild(opts);
         quizContainer.appendChild(box);
       });
+
+      updateAnsweredProgress();
     }
 
-    function showQuizResult() {
-      const score = Object.values(quizAnswers).filter(Boolean).length;
-      const elapsed = 360 - totalSeconds;
+    function finishQuizAndShowResult() {
+      stopTimer();
+      phase = "done";
+
+      let score = 0;
+      quizQuestions.forEach((item, qIndex) => {
+        if (selectedAnswers[qIndex] === item.answer) score++;
+      });
+
+      const exploreUsed = EXPLORE_DURATION - exploreSeconds;
+      const quizUsed = QUIZ_DURATION - quizSeconds;
+
       quizContainer.classList.add("hidden");
+      quizSubmitBar.classList.add("hidden");
+      peekSimBtn.classList.add("hidden");
+      returnQuizBtn.classList.add("hidden");
       resultCard.classList.remove("hidden");
+      quizModal.classList.remove("hidden");
+
+      phaseSubtitle.textContent = "Misi Selesai";
       document.getElementById("finalScoreText").textContent = `${score} / ${quizQuestions.length}`;
-      document.getElementById("finalTimeText").textContent = formatTime(elapsed);
+      document.getElementById("finalExploreTimeText").textContent = formatTime(exploreUsed);
+      document.getElementById("finalQuizTimeText").textContent = formatTime(quizUsed);
       document.getElementById("finalDistractionText").textContent = distractions;
     }
 
-    document.getElementById("openQuizBtn").addEventListener("click", () => {
-      renderQuiz();
-      quizModal.classList.remove("hidden");
-    });
+    document.getElementById("submitQuizBtn").addEventListener("click", finishQuizAndShowResult);
 
-    document.getElementById("closeQuizBtn").addEventListener("click", () => {
+    // ---- Restart Full Mission ----
+    document.getElementById("restartAllBtn").addEventListener("click", () => {
+      stopTimer();
+      phase = "intro";
+      exploreSeconds = EXPLORE_DURATION;
+      quizSeconds = QUIZ_DURATION;
+      distractions = 0;
+      selectedAnswers = {};
+      explored.clear();
+
+      distractionCountEl.textContent = "0";
+      document.getElementById("exploredBadge").textContent = "0/8 diteroka";
+      timerLabel.textContent = "Masa:";
+      timerDisplay.textContent = formatTime(EXPLORE_DURATION);
+      timerDisplay.classList.remove("text-amber-400");
+      timerDisplay.classList.add("text-emerald-400");
+      quizTimerDisplay.textContent = formatTime(QUIZ_DURATION);
+      quizTimerDisplay.classList.remove("text-rose-400");
+      quizTimerDisplay.classList.add("text-emerald-400");
+
+      phaseSubtitle.textContent = "Fasa 1: Teroka Planet (4 Minit)";
+      finishExploreBtn.classList.remove("hidden");
+      returnQuizBtn.classList.add("hidden");
+      persistentInstruction.innerHTML =
+        `<strong>Arahan:</strong> Klik planet pada orbit atau senarai di bawah untuk baca fakta. Gunakan slider untuk ubah kelajuan orbit. Tekan <strong>Selesai</strong> apabila sedia untuk kuiz (5 soalan).`;
+
       quizModal.classList.add("hidden");
+      startModal.classList.remove("hidden");
     });
-
-    document.getElementById("retryQuizBtn").addEventListener("click", renderQuiz);
   </script>
 </body>
 </html>
